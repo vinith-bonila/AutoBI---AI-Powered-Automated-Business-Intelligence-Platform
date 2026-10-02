@@ -227,6 +227,59 @@ class TestLifecycle:
         assert " 00:00" not in created_at
 
 
+class TestKeepAlive:
+    def test_ping_issues_a_tiny_db_read(self):
+        """`ping()` must hit Postgres (PostgREST) with a minimal query — that is
+        what registers as activity and keeps a free-tier Supabase project from
+        auto-pausing. A static response wouldn't touch the database at all.
+        """
+        from urllib.parse import parse_qs, urlparse
+
+        settings = Settings(
+            storage_backend="supabase",
+            supabase_url="https://demo.supabase.co",
+            supabase_service_key="service-key",
+        )
+        store = SupabaseStorage(settings)
+        captured: dict[str, str] = {}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            captured["method"] = request.method
+            captured["url"] = str(request.url)
+            return httpx.Response(200, json=[])
+
+        store._client = httpx.Client(
+            transport=httpx.MockTransport(handler), headers=store._client.headers
+        )
+        store.ping()
+
+        assert captured["method"] == "GET"
+        parsed = urlparse(captured["url"])
+        assert parsed.path.endswith("/rest/v1/datasets")  # Postgres, not storage
+        query = parse_qs(parsed.query)
+        assert query["select"] == ["id"]
+        assert query["limit"] == ["1"]
+
+    def test_ping_raises_when_unreachable(self):
+        from app.services.storage import StorageError
+
+        settings = Settings(
+            storage_backend="supabase",
+            supabase_url="https://demo.supabase.co",
+            supabase_service_key="service-key",
+        )
+        store = SupabaseStorage(settings)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            raise httpx.ConnectError("Name or service not known")
+
+        store._client = httpx.Client(
+            transport=httpx.MockTransport(handler), headers=store._client.headers
+        )
+        with pytest.raises(StorageError):
+            store.ping()
+
+
 class TestSavedDashboards:
     def test_save_and_load(self, storage):
         store, _ = storage

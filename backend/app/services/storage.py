@@ -90,6 +90,17 @@ class StorageBackend(abc.ABC):
     def exists(self, dataset_id: str) -> bool: ...
 
     @abc.abstractmethod
+    def ping(self) -> None:
+        """Cheap round-trip that exercises the backing store.
+
+        The keep-alive endpoint calls this to generate real activity (for the
+        Supabase backend, a tiny Postgres read) so a managed free-tier database
+        isn't auto-paused for inactivity. Raises `StorageError` if the store is
+        unreachable.
+        """
+        ...
+
+    @abc.abstractmethod
     def list_datasets(self) -> list[dict]: ...
 
     @abc.abstractmethod
@@ -162,6 +173,12 @@ class LocalStorage(StorageBackend):
             return (self._root / _validate_id(dataset_id)).is_dir()
         except StorageError:
             return False
+
+    def ping(self) -> None:
+        # Nothing to keep awake for local storage; just confirm the root is
+        # reachable so the health check fails loudly if the volume disappeared.
+        if not self._root.is_dir():
+            raise StorageError(f"Storage root `{self._root}` is not accessible.")
 
     def delete(self, dataset_id: str) -> None:
         directory = self._dir(dataset_id)

@@ -218,6 +218,13 @@ class SupabaseStorage(StorageBackend):
             return False
         return bool(response.json())
 
+    def ping(self) -> None:
+        # A minimal PostgREST read — a genuine Postgres query that registers as
+        # project activity and so resets Supabase's free-tier inactivity timer
+        # (projects auto-pause after ~7 days idle). `limit=1` keeps it tiny; the
+        # keep-alive cron hits the endpoint that calls this every few days.
+        self._rest("GET", DATASETS_TABLE, params={"select": "id", "limit": "1"})
+
     def delete(self, dataset_id: str) -> None:
         safe = _validate_id(dataset_id)
         self._delete_object(safe, RAW_OBJECT)

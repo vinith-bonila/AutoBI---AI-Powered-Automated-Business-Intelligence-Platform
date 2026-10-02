@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from ...ai.client import AIService
 from ...config import Settings, get_settings
-from ..deps import get_ai_service
+from ...services.storage import StorageBackend, StorageError
+from ..deps import get_ai_service, get_storage
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -16,6 +17,28 @@ router = APIRouter(prefix="/api", tags=["system"])
 @router.get("/health")
 async def health() -> dict:
     return {"status": "ok"}
+
+
+@router.get("/health/db")
+async def health_db(
+    settings: Settings = Depends(get_settings),
+    storage: StorageBackend = Depends(get_storage),
+) -> dict:
+    """Deep health check / keep-alive.
+
+    Unlike `/health` (a static liveness probe), this performs a real read
+    against the backing store. For the Supabase backend that is a tiny Postgres
+    query, which counts as project activity — a scheduled ping to this endpoint
+    every few days keeps a free-tier Supabase project from auto-pausing after
+    ~7 days of inactivity. Returns 503 (not 500) if the store is unreachable,
+    so the caller can tell "backend up, database down" from a dead backend.
+    """
+    try:
+        storage.ping()
+    except StorageError as exc:
+        # StorageError messages are built key-free, so this is safe to surface.
+        raise HTTPException(status_code=503, detail=f"storage unreachable: {exc}") from exc
+    return {"status": "ok", "storage": settings.storage_backend}
 
 
 @router.get("/config")

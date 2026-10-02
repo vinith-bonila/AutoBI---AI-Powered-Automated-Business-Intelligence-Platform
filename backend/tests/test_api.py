@@ -71,6 +71,13 @@ class TestSystemRoutes:
     def test_health(self, client):
         assert client.get("/api/health").json()["status"] == "ok"
 
+    def test_health_db_pings_the_store(self, client):
+        # The keep-alive endpoint does a real read against the backing store
+        # (local filesystem here) and reports which backend it touched.
+        body = client.get("/api/health/db")
+        assert body.status_code == 200, body.text
+        assert body.json() == {"status": "ok", "storage": "local"}
+
     def test_config_never_leaks_the_api_key(self, client):
         body = client.get("/api/config").json()
         assert "ai_enabled" in body
