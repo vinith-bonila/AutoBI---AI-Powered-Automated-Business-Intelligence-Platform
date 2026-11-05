@@ -43,43 +43,43 @@ export interface Surfaces {
 }
 
 export const LIGHT_SURFACES: Surfaces = {
-  plane: "#f9f9f7",
-  surface: "#fcfcfb",
-  ink: "#0b0b0b",
-  inkSecondary: "#52514e",
-  inkMuted: "#898781",
-  grid: "#e1e0d9",
-  axis: "#c3c2b7",
-  hairline: "rgba(11,11,11,0.10)",
-  divergingNeutral: "#eef0f2",
-  successText: "#006300",
+  plane: "#f4f6f9",
+  surface: "#ffffff",
+  ink: "#0e1420",
+  inkSecondary: "#4a5568",
+  inkMuted: "#8893a5",
+  grid: "#eaedf2",
+  axis: "#ccd2dd",
+  hairline: "rgba(14,20,32,0.09)",
+  divergingNeutral: "#edf0f4",
+  successText: "#0a7a3f",
 };
 
 export const DARK_SURFACES: Surfaces = {
-  plane: "#0d0d0d",
-  surface: "#1a1a19",
-  ink: "#ffffff",
-  inkSecondary: "#c3c2b7",
-  inkMuted: "#898781",
-  grid: "#2c2c2a",
-  axis: "#383835",
+  plane: "#0b0e14",
+  surface: "#161b24",
+  ink: "#f3f6fb",
+  inkSecondary: "#aab4c4",
+  inkMuted: "#6d7889",
+  grid: "#242b36",
+  axis: "#343d4b",
   hairline: "rgba(255,255,255,0.10)",
-  divergingNeutral: "#383835",
-  successText: "#0ca30c",
+  divergingNeutral: "#2b3240",
+  successText: "#34d399",
 };
 
 /** "Professional" is a light theme with a slightly cooler, calmer surface. */
 export const PROFESSIONAL_SURFACES: Surfaces = {
-  plane: "#f4f6f8",
+  plane: "#f4f6f9",
   surface: "#ffffff",
-  ink: "#111827",
-  inkSecondary: "#4b5563",
-  inkMuted: "#8a93a2",
-  grid: "#e5e9ef",
-  axis: "#cbd2db",
-  hairline: "rgba(17,24,39,0.10)",
-  divergingNeutral: "#eef1f5",
-  successText: "#047857",
+  ink: "#0e1420",
+  inkSecondary: "#4a5568",
+  inkMuted: "#8893a5",
+  grid: "#eaedf2",
+  axis: "#ccd2dd",
+  hairline: "rgba(14,20,32,0.09)",
+  divergingNeutral: "#edf0f4",
+  successText: "#0a7a3f",
 };
 
 export const PALETTES: Palette[] = [
@@ -97,9 +97,9 @@ export const PALETTES: Palette[] = [
       "#4a3aa7",
       "#e34948",
     ],
-    accent: "#1c5cab",
-    accentHover: "#184f95",
-    accentSoft: "#eaf2fd",
+    accent: "#2563eb",
+    accentHover: "#1d4ed8",
+    accentSoft: "#eaf1ff",
   },
   {
     id: "ocean",
@@ -263,7 +263,14 @@ export function applyTheme(
   palette.series.forEach((hex, index) => set(`--color-series-${index + 1}`, hex));
   set("--color-accent", palette.accent);
   set("--color-accent-hover", palette.accentHover);
-  set("--color-accent-soft", palette.accentSoft);
+  // The palette's accentSoft is a light tint; in dark mode derive a dark tint
+  // from the accent instead, so soft-accent surfaces (badges, chips) stay legible.
+  set(
+    "--color-accent-soft",
+    mode === "dark"
+      ? `color-mix(in oklab, ${palette.accent} 26%, ${surfaces.surface})`
+      : palette.accentSoft,
+  );
 
   if (custom) {
     for (const [key, value] of Object.entries(custom)) {

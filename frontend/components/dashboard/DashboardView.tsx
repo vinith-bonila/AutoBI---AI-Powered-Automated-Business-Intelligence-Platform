@@ -75,7 +75,45 @@ export function DashboardView({ data }: { data: DashboardResponse }) {
       palette,
       custom: config.theme.custom,
     });
+    // Mirror the dashboard's light/dark back to the global preference, so the
+    // header toggle icon and every other page follow the same choice.
+    try {
+      localStorage.setItem(
+        "autobi-theme",
+        config.theme.mode === "dark" ? "dark" : "light",
+      );
+    } catch {
+      // Storage may be unavailable; theming still works for this session.
+    }
   }, [config.theme]);
+
+  // Keep the dashboard's light/dark in sync with the global header toggle.
+  useEffect(() => {
+    // Honor the global preference on load, so a choice made elsewhere wins.
+    try {
+      const stored = localStorage.getItem("autobi-theme");
+      const g =
+        stored === "light" || stored === "dark"
+          ? stored
+          : document.documentElement.getAttribute("data-theme") ??
+            (window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light");
+      const configDark = config.theme.mode === "dark";
+      if (g === "dark" && !configDark) cfg.setTheme({ mode: "dark" });
+      else if (g !== "dark" && configDark) cfg.setTheme({ mode: "professional" });
+    } catch {
+      // ignore — fall back to the saved dashboard mode
+    }
+
+    const onSet = (event: Event) => {
+      const next = (event as CustomEvent<string>).detail;
+      cfg.setTheme({ mode: next === "dark" ? "dark" : "professional" });
+    };
+    window.addEventListener("autobi-theme-set", onSet);
+    return () => window.removeEventListener("autobi-theme-set", onSet);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Load field metadata once, for the customization menus.
   useEffect(() => {

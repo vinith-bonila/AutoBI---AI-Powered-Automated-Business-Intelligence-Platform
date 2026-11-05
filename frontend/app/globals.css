@@ -16,14 +16,15 @@
 
 @theme {
   /* -- surfaces & ink ---------------------------------------------------- */
-  --color-plane: #f9f9f7;
-  --color-surface: #fcfcfb;
-  --color-ink: #0b0b0b;
-  --color-ink-secondary: #52514e;
-  --color-ink-muted: #898781;
-  --color-grid: #e1e0d9;
-  --color-axis: #c3c2b7;
-  --color-hairline: rgba(11, 11, 11, 0.1);
+  --color-plane: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-ink: #0e1420;
+  --color-ink-secondary: #4a5568;
+  --color-ink-muted: #8893a5;
+  --color-grid: #eaedf2;
+  --color-axis: #ccd2dd;
+  --color-hairline: rgba(14, 20, 32, 0.09);
+  --color-elevate: 0 1px 2px rgba(14, 20, 32, 0.04), 0 4px 16px rgba(14, 20, 32, 0.06);
 
   /* -- categorical series (fixed order) ---------------------------------- */
   --color-series-1: #2a78d6; /* blue */
@@ -44,7 +45,7 @@
 
   /* -- diverging poles for the correlation heatmap ----------------------- */
   --color-diverging-negative: #d03b3b;
-  --color-diverging-neutral: #f0efec;
+  --color-diverging-neutral: #edf0f4;
   --color-diverging-positive: #2a78d6;
 
   /* -- status (reserved; never used as a series colour) ------------------ */
@@ -55,9 +56,9 @@
   --color-success-text: #006300;
 
   /* -- product accent ---------------------------------------------------- */
-  --color-accent: #1c5cab;
-  --color-accent-hover: #184f95;
-  --color-accent-soft: #eaf2fd;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #eaf1ff;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
@@ -69,14 +70,15 @@
  */
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
-    --color-plane: #0d0d0d;
-    --color-surface: #1a1a19;
-    --color-ink: #ffffff;
-    --color-ink-secondary: #c3c2b7;
-    --color-ink-muted: #898781;
-    --color-grid: #2c2c2a;
-    --color-axis: #383835;
+    --color-plane: #0b0e14;
+    --color-surface: #161b24;
+    --color-ink: #f3f6fb;
+    --color-ink-secondary: #aab4c4;
+    --color-ink-muted: #6d7889;
+    --color-grid: #242b36;
+    --color-axis: #343d4b;
     --color-hairline: rgba(255, 255, 255, 0.1);
+    --color-elevate: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.36);
 
     --color-series-1: #3987e5;
     --color-series-2: #d95926;
@@ -87,24 +89,25 @@
     --color-series-7: #9085e9;
     --color-series-8: #e66767;
 
-    --color-diverging-neutral: #383835;
-    --color-success-text: #0ca30c;
+    --color-diverging-neutral: #2b3240;
+    --color-success-text: #34d399;
 
-    --color-accent: #3987e5;
-    --color-accent-hover: #5598e7;
-    --color-accent-soft: #14243a;
+    --color-accent: #3b82f6;
+    --color-accent-hover: #60a5fa;
+    --color-accent-soft: #17273f;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-plane: #0d0d0d;
-  --color-surface: #1a1a19;
-  --color-ink: #ffffff;
-  --color-ink-secondary: #c3c2b7;
-  --color-ink-muted: #898781;
-  --color-grid: #2c2c2a;
-  --color-axis: #383835;
+  --color-plane: #0b0e14;
+  --color-surface: #161b24;
+  --color-ink: #f3f6fb;
+  --color-ink-secondary: #aab4c4;
+  --color-ink-muted: #6d7889;
+  --color-grid: #242b36;
+  --color-axis: #343d4b;
   --color-hairline: rgba(255, 255, 255, 0.1);
+  --color-elevate: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.36);
 
   --color-series-1: #3987e5;
   --color-series-2: #d95926;
@@ -115,12 +118,12 @@
   --color-series-7: #9085e9;
   --color-series-8: #e66767;
 
-  --color-diverging-neutral: #383835;
-  --color-success-text: #0ca30c;
+  --color-diverging-neutral: #2b3240;
+  --color-success-text: #34d399;
 
-  --color-accent: #3987e5;
-  --color-accent-hover: #5598e7;
-  --color-accent-soft: #14243a;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #60a5fa;
+  --color-accent-soft: #17273f;
 }
 
 * {

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import Script from "next/script";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -15,13 +16,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#1c5cab",
+  themeColor: "#2563eb",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        {/* Apply the saved (or system) theme before first paint, so the choice
+            persists across reloads and there is no light/dark flash. */}
+        <Script id="autobi-theme-init" strategy="beforeInteractive">
+          {"(function(){try{var t=localStorage.getItem('autobi-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();"}
+        </Script>
         <div className="flex min-h-screen flex-col">
           <header className="sticky top-0 z-40 border-b border-[var(--color-hairline)] bg-[color-mix(in_oklab,var(--color-plane)_88%,transparent)] backdrop-blur">
             <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 sm:px-6">

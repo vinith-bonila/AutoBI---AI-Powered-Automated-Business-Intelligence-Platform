@@ -23,12 +23,23 @@ export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    const stored = document.documentElement.getAttribute("data-theme") as Theme;
-    const systemDark = window.matchMedia(
-      "(prefers-color-scheme: dark)",
-    ).matches;
-    setIsDark(stored === "dark" || (stored === null && systemDark));
+    const resolve = () => {
+      const stored = document.documentElement.getAttribute("data-theme") as Theme;
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setIsDark(stored === "dark" || (stored === null && systemDark));
+    };
+    resolve();
     setMounted(true);
+
+    // The dashboard applies its own theme to the document root, so observe
+    // `data-theme` directly — then the icon stays correct no matter who changed
+    // the theme (this toggle, the Customize panel, or a shared-view load).
+    const observer = new MutationObserver(resolve);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
   }, []);
 
   function toggle() {
@@ -41,6 +52,8 @@ export function ThemeToggle() {
       // the current session.
     }
     setIsDark(!isDark);
+    // Let any theme-aware view (the dashboard) adopt the new choice live.
+    window.dispatchEvent(new CustomEvent("autobi-theme-set", { detail: next }));
   }
 
   return (
