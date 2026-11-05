@@ -216,7 +216,11 @@ function PowerBiGuide({
     },
     {
       title: "Open the .pbip file",
-      body: "In the extracted folder, double-click the .pbip. Power BI Desktop loads the data model and the report together.",
+      body: "In the extracted folder, double-click the .pbip. Power BI Desktop opens the model and the report together.",
+    },
+    {
+      title: "Press Refresh",
+      body: "Home → Refresh, once. A .pbip stores the model definition rather than a copy of the data, so the first open always loads the schema and rows this way.",
     },
     {
       title: "Your dashboard is ready",
@@ -242,7 +246,7 @@ function PowerBiGuide({
               Open in Power BI Desktop
             </h2>
             <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-              Four steps, about a minute.
+              {steps.length} steps, about a minute.
             </p>
           </div>
           <button
@@ -282,12 +286,11 @@ function PowerBiGuide({
 
           <p className="mt-4 rounded-lg border border-[var(--color-hairline)] bg-[var(--color-plane)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-ink-secondary)]">
             <strong className="font-medium text-[var(--color-ink)]">
-              No refresh needed.
+              Nothing to configure.
             </strong>{" "}
-            The rows are embedded in the model, so the report opens already
-            populated — there are no data paths to fix. Press{" "}
-            <strong className="font-medium text-[var(--color-ink)]">Refresh</strong>{" "}
-            only if you repoint the model at your own warehouse later.
+            The rows travel inside the model, so that one Refresh just works —
+            no CSV to place, no file paths to repair. The cleaned CSV is in the
+            zip as a copy, not something the model depends on.
           </p>
           <p className="mt-2 text-[12px] leading-relaxed text-[var(--color-ink-muted)]">
             Needs a recent Power BI Desktop (PBIP support). Histogram and
