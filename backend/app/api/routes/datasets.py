@@ -45,7 +45,7 @@ from ...schemas.quality import DataQualityReport
 from ...agent.orchestrator import run_analysis
 from ...agent.schemas import AgentAnswer
 from ...services import ask as ask_service
-from ...services import chart_builder, exporters
+from ...services import bi_targets, chart_builder, exporters
 from ...services.chart_data import execute_chart
 from ...services.pipeline import AnalysisPipeline, JobTracker, PipelineError
 from ...services.storage import DatasetNotFound, StorageBackend, StorageError
@@ -536,6 +536,9 @@ _EXPORT_MEDIA = {
     "semantic-model": "model",
     "report": "report",
     "excel": "excel",
+    "powerbi-project": "pbip",
+    "tableau-tds": "tds",
+    "looker-lkml": "lkml",
 }
 
 
@@ -579,6 +582,16 @@ async def export_dataset(
             export = exporters.semantic_model_json(
                 profile, specification, filename=filename, stem=stem
             )
+        elif kind == "powerbi-project":
+            # The frame is passed so the rows can be embedded in the model and
+            # the cleaned CSV bundled: the project then opens already populated.
+            export = bi_targets.powerbi_project_zip(
+                profile, specification, stem=stem, frame=storage.load_frame(dataset_id)
+            )
+        elif kind == "tableau-tds":
+            export = bi_targets.tableau_tds(profile, specification, stem=stem)
+        elif kind == "looker-lkml":
+            export = bi_targets.looker_lkml(profile, specification, stem=stem)
         elif kind == "report":
             from ...schemas.analysis import AnalysisResult
 

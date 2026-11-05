@@ -28,7 +28,13 @@ const DATA_EXPORTS: { kind: string; label: string; hint: string }[] = [
   { kind: "excel", label: "Excel workbook", hint: "KPIs, data, dictionary" },
   { kind: "report", label: "Analysis report", hint: "Markdown summary" },
   { kind: "data-dictionary", label: "Data dictionary", hint: "Columns & roles" },
-  { kind: "semantic-model", label: "Semantic model", hint: "Power BI-ready JSON" },
+  { kind: "semantic-model", label: "Semantic model", hint: "Tool-agnostic JSON" },
+];
+
+const BI_EXPORTS: { kind: string; label: string; hint: string }[] = [
+  { kind: "powerbi-project", label: "Power BI Project", hint: ".pbip — TMDL model (zip)" },
+  { kind: "tableau-tds", label: "Tableau data source", hint: ".tds — field metadata" },
+  { kind: "looker-lkml", label: "Looker view", hint: ".lkml — dimensions & measures" },
 ];
 
 export function ExportMenu({ datasetId, config, captureRef, title }: ExportMenuProps) {
@@ -133,6 +139,19 @@ export function ExportMenu({ datasetId, config, captureRef, title }: ExportMenuP
             Data
           </p>
           {DATA_EXPORTS.map((item) => (
+            <ExportRow
+              key={item.kind}
+              label={item.label}
+              hint={item.hint}
+              onClick={() => downloadData(item.kind)}
+            />
+          ))}
+
+          <div className="my-1 h-px bg-[var(--color-hairline)]" />
+          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
+            BI tools
+          </p>
+          {BI_EXPORTS.map((item) => (
             <ExportRow
               key={item.kind}
               label={item.label}
