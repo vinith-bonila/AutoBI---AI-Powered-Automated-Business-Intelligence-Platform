@@ -526,6 +526,29 @@ export interface AskResponse {
   warning: string | null;
 }
 
+// --- AI Data Analyst agent (multi-step) ---------------------------------
+export interface AgentStep {
+  tool: string;
+  params: Record<string, unknown>;
+  rationale: string | null;
+  ok: boolean;
+  summary: string;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  chart: Record<string, unknown> | null;
+  error: string | null;
+}
+
+export interface AgentAnswer {
+  question: string;
+  answer: string;
+  key_findings: string[];
+  steps: AgentStep[];
+  steps_taken: number;
+  ai_used: boolean;
+  warning: string | null;
+}
+
 export interface SavedDashboard {
   id: string;
   dataset_id: string;

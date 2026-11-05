@@ -6,6 +6,7 @@
  */
 
 import type {
+  AgentAnswer,
   AppConfig,
   AskResponse,
   ChartDataResponse,
@@ -147,6 +148,13 @@ export const api = {
 
   ask: (datasetId: string, question: string, filters: FilterValue[] = []) =>
     request<AskResponse>(`/api/datasets/${datasetId}/ask`, {
+      method: "POST",
+      body: JSON.stringify({ question, filters }),
+    }),
+
+  // Multi-step AI data-analyst agent: plans tool calls, drills down, answers.
+  analyst: (datasetId: string, question: string, filters: FilterValue[] = []) =>
+    request<AgentAnswer>(`/api/datasets/${datasetId}/analyst`, {
       method: "POST",
       body: JSON.stringify({ question, filters }),
     }),

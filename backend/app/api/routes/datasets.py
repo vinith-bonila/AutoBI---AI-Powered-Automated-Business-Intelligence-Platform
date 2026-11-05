@@ -42,6 +42,8 @@ from ...schemas.dashboard import DashboardSpecification
 from ...schemas.enums import JobStatus, SemanticRole, TimeGrain
 from ...schemas.profile import DatasetProfile
 from ...schemas.quality import DataQualityReport
+from ...agent.orchestrator import run_analysis
+from ...agent.schemas import AgentAnswer
 from ...services import ask as ask_service
 from ...services import chart_builder, exporters
 from ...services.chart_data import execute_chart
@@ -482,6 +484,42 @@ async def ask_data(
     _validate_filters(request.filters, specification, query)
 
     return await ask_service.answer_question(
+        request.question,
+        profile,
+        query,
+        ai=ai,
+        settings=settings,
+        base_filters=request.filters,
+    )
+
+
+@router.post("/{dataset_id}/analyst", response_model=AgentAnswer)
+async def analyst(
+    dataset_id: str,
+    request: AskRequest,
+    storage: StorageBackend = Depends(get_storage),
+    cache: DatasetCache = Depends(get_cache),
+    ai: AIService = Depends(get_ai_service),
+    settings: Settings = Depends(get_settings),
+) -> AgentAnswer:
+    """Multi-step AI data-analyst agent.
+
+    The model plans an analysis by choosing tools (parameterised wrappers over the
+    query engine), reads each computed result, and drills deeper until it can
+    answer. Every figure is computed deterministically in DuckDB — the model never
+    writes SQL and never invents a number. Returns the grounded answer plus the
+    full reasoning trace. Falls back to the deterministic planner when AI is off.
+    """
+    specification = load_specification(dataset_id, storage)
+    try:
+        profile = storage.load_artifact(dataset_id, "profile", DatasetProfile)
+    except StorageError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    query = load_query(dataset_id, storage, cache)
+    _validate_filters(request.filters, specification, query)
+
+    return await run_analysis(
         request.question,
         profile,
         query,

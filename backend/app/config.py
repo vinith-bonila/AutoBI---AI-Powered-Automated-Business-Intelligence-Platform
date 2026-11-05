@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     max_chart_points: int = 2000
     max_table_rows: int = 500
 
+    # --- analyst agent -----------------------------------------------------
+    # The agentic "AI Data Analyst": the LLM plans multi-step analyses by
+    # choosing tools (wrappers over DatasetQuery); the budget caps the loop.
+    agent_enabled: bool = True
+    agent_max_steps: int = 6
+
     # --- AI ----------------------------------------------------------------
     ai_provider: str = "none"  # anthropic | openai | none
     ai_model: str = "claude-sonnet-5"

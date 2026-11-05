@@ -29,6 +29,7 @@ import { AddVisualizationModal } from "./AddVisualizationModal";
 import { ChartCard, type ChartActions } from "@/components/charts/ChartCard";
 import { InsightList } from "@/components/insights/InsightList";
 import { AskAiPanel } from "@/components/insights/AskAiPanel";
+import { AnalystChat } from "@/components/insights/AnalystChat";
 import { QualityPanel } from "@/components/quality/QualityPanel";
 
 type Tab = "dashboard" | "quality";
@@ -56,6 +57,7 @@ export function DashboardView({ data }: { data: DashboardResponse }) {
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [analystOpen, setAnalystOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
 
   const themeRef = useRef<HTMLDivElement>(null);
@@ -177,6 +179,12 @@ export function DashboardView({ data }: { data: DashboardResponse }) {
             </Button>
             <Button variant="secondary" onClick={() => setAskOpen(true)}>
               <SparkIcon /> Ask AI
+            </Button>
+            <Button variant="secondary" onClick={() => setAnalystOpen(true)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 19V10m5 9V5m5 14v-6m5 6V8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              Analyst
             </Button>
             <SavedViews datasetId={data.dataset_id} cfg={cfg} />
             <ExportMenu
@@ -313,6 +321,13 @@ export function DashboardView({ data }: { data: DashboardResponse }) {
       <AskAiPanel
         open={askOpen}
         onClose={() => setAskOpen(false)}
+        datasetId={data.dataset_id}
+        filters={filterPayload}
+        aiEnabled={data.ai_enabled}
+      />
+      <AnalystChat
+        open={analystOpen}
+        onClose={() => setAnalystOpen(false)}
         datasetId={data.dataset_id}
         filters={filterPayload}
         aiEnabled={data.ai_enabled}
