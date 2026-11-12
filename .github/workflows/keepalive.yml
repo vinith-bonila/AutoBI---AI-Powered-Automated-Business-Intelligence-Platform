@@ -1,27 +1,45 @@
 name: Supabase keep-alive
 
-# Why this exists: a free-tier Supabase project auto-pauses after ~7 days with
-# no database activity, which makes AutoBI's uploads fail with a DNS error until
-# it's manually unpaused. This job pings the backend's deep health endpoint,
-# which runs a tiny real Postgres query — enough activity to reset that timer.
+# A free-tier Supabase project auto-pauses after ~7 days with no DATABASE
+# activity, after which AutoBI's uploads fail with a DNS error until someone
+# unpauses it by hand.
 #
-# This is a keep-ACTIVE measure, not a contractual guarantee: GitHub may delay
-# or skip scheduled runs under load, and it disables schedules in a repo with no
-# commits for 60 days. Run every 3 days so a single missed run still leaves slack
-# before the 7-day pause. The only sure way to never pause is Supabase Pro.
+# This job pings Supabase's PostgREST endpoint DIRECTLY. The previous version
+# went through the Render backend instead, which had three ways to fail while
+# still looking fine:
+#   1. the backend URL secret was unset -> the job failed on every run;
+#   2. Render's free dyno was asleep or suspended -> the ping never landed;
+#   3. if Render ran with STORAGE_BACKEND=local, /api/health/db pinged the
+#      local disk and returned 200 — a GREEN run that never touched Postgres.
+# Talking to the database directly removes all three.
 #
-# SETUP (one time):
-#   Repo → Settings → Secrets and variables → Actions → New repository secret
-#     Name:  AUTOBI_BACKEND_URL
-#     Value: https://<your-backend>.onrender.com   (no trailing slash, no /api)
-#   Then: Actions tab → "Supabase keep-alive" → Run workflow, to confirm it works.
+# SETUP (one time) — Repo -> Settings -> Secrets and variables -> Actions:
+#   SUPABASE_URL   https://<project-ref>.supabase.co     (no trailing slash)
+#   SUPABASE_KEY   the project's anon / publishable key
+#
+# The ANON key is enough, and is what you should use: the query only has to
+# execute to count as activity. If row-level security hides every row the call
+# still returns 200 with [], which is a real Postgres round-trip. There is no
+# reason to put a service-role key into CI for this.
+#
+# LIMITS — this is a keep-ACTIVE measure, not a guarantee:
+#   * GitHub may delay or drop scheduled runs when the platform is busy;
+#   * GitHub DISABLES schedules in a repo with no commits for 60 days;
+#   * a long Actions outage would still let the 7-day timer run out.
+# Running daily means six consecutive failures are needed before a pause. The
+# only contractual way to never pause is the Supabase Pro plan.
 
 on:
   schedule:
-    - cron: "0 7 */3 * *"   # 07:00 UTC, every 3rd day
-  workflow_dispatch: {}       # manual "Run workflow" button
+    # Daily, at an off-the-hour minute: scheduled jobs bunch up at :00 and are
+    # likelier to be delayed there.
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+  # Any push to the default branch also counts as a ping, so active
+  # development keeps the project warm regardless of the cron.
+  push:
+    branches: [master, main]
 
-# Don't pile up runs if one is slow (Render free dynos cold-start).
 concurrency:
   group: keepalive
   cancel-in-progress: false
@@ -31,27 +49,66 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Ping deep health (wakes the backend, touches Supabase)
+      - name: Touch Postgres via PostgREST
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_KEY:-}" ]; then
+            echo "::error::Set the SUPABASE_URL and SUPABASE_KEY repo secrets - see this file's header."
+            exit 1
+          fi
+          base="${SUPABASE_URL%/}"
+          # Log the host only: never the key, never the full query URL.
+          echo "Pinging ${base#https://} (PostgREST)"
+
+          code=$(curl -sS -m 30 --retry 3 --retry-all-errors --retry-delay 10 \
+                   -H "apikey: ${SUPABASE_KEY}" \
+                   -H "Authorization: Bearer ${SUPABASE_KEY}" \
+                   -o body.txt -w '%{http_code}' \
+                   "${base}/rest/v1/datasets?select=id&limit=1" || true)
+
+          echo "HTTP ${code}"
+          case "${code}" in
+            2*)
+              # A 2xx means Postgres actually answered, and that round-trip is
+              # the activity that resets the inactivity timer. An empty [] is
+              # a perfectly good result here.
+              echo "Keep-alive OK - the database answered."
+              ;;
+            000)
+              echo "::error::Could not reach ${base#https://}. If DNS failed the project is ALREADY PAUSED - unpause it in the Supabase dashboard, because this cron cannot wake a paused project."
+              exit 1
+              ;;
+            401|403)
+              echo "::error::Supabase rejected the key (HTTP ${code}). Check the SUPABASE_KEY secret."
+              exit 1
+              ;;
+            404)
+              echo "::error::Table 'datasets' not found (HTTP 404). Check that SUPABASE_URL points at the right project."
+              exit 1
+              ;;
+            *)
+              echo "Response body:"; cat body.txt || true; echo
+              echo "::error::Unexpected status ${code} from Supabase."
+              exit 1
+              ;;
+          esac
+
+      # Optional second ping, so Render's free dyno is warm too. A step-level
+      # `if` cannot read that step's own env, so the skip is handled inside the
+      # script; continue-on-error keeps the keep-alive green either way.
+      - name: Wake the backend too (optional, never fails the job)
+        continue-on-error: true
         env:
           BACKEND_URL: ${{ secrets.AUTOBI_BACKEND_URL }}
         run: |
-          set -euo pipefail
           if [ -z "${BACKEND_URL:-}" ]; then
-            echo "::error::Repo secret AUTOBI_BACKEND_URL is not set — see this file's header."
-            exit 1
+            echo "AUTOBI_BACKEND_URL not set - skipping (this ping is optional)."
+            exit 0
           fi
-          # Trim any accidental trailing slash so we don't produce a //api path.
           base="${BACKEND_URL%/}"
-          echo "Pinging $base/api/health/db"
-          # --retry handles Render's free-dyno cold start (first hit can be slow
-          # or 502 while it wakes); 60s timeout per attempt.
-          code=$(curl -sS -m 60 --retry 4 --retry-all-errors --retry-delay 10 \
-                   -o response.txt -w '%{http_code}' "$base/api/health/db" || true)
-          echo "HTTP $code"
-          cat response.txt || true
-          echo
-          if [ "$code" != "200" ]; then
-            echo "::error::Keep-alive ping did not return 200 (got $code). The Supabase project may be paused, or BACKEND_URL may be wrong."
-            exit 1
-          fi
-          echo "Keep-alive OK."
+          echo "Warming ${base#https://}"
+          curl -sS -m 60 --retry 2 --retry-all-errors -o /dev/null \
+               -w 'backend HTTP %{http_code}\n' "${base}/api/health" || true
