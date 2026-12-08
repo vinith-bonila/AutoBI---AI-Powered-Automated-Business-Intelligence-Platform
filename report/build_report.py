@@ -6,6 +6,7 @@ from __future__ import annotations
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from reportlab.pdfgen import canvas as rl_canvas
+import rep_primitives as rp
 from rep_primitives import *  # noqa
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "Project_Technical_Report.pdf"
@@ -116,7 +117,6 @@ def summary(c):
         ("How to measure", "Works-on-any-CSV rate; test coverage of the compute path.", GREEN),
         ("Trade-off", "More engineering than a prompt-only tool, far more reliable.", AMBER),
     ])
-    footer(c, 2, SECTIONS[2])
 
 
 # ============================================= 3 — OBJECTIVES & SCOPE
@@ -153,7 +153,6 @@ def objectives(c):
             ("Grounded AI", "LLM narrates pre-computed results only", "No fabricated figures in answers"),
             ("Operational viability", "Dockerised, health-checked, $0 hostable", "Live shareable deployment"),
         ], label_w=CONTENT_W * 0.24)
-    footer(c, 3, SECTIONS[3])
 
 
 # ============================================= 4 — SYSTEM OVERVIEW
@@ -203,7 +202,6 @@ def overview(c):
         ("How to measure", "Reproducibility of figures; AI-disabled behaviour parity.", GREEN),
         ("Trade-off", "Two code paths to maintain; correctness is the payoff.", AMBER),
     ])
-    footer(c, 4, SECTIONS[4])
 
 
 # ============================================= 5 — HIGH-LEVEL ARCHITECTURE
@@ -275,7 +273,6 @@ def architecture(c):
         ("How to measure", "Backend swap with no logic change; artifacts reproducible from raw.", GREEN),
         ("Trade-off", "More moving parts than a monolith, bought with testability and portability.", AMBER),
     ])
-    footer(c, 5, SECTIONS[5])
 
 
 # ============================================= 6 — REQUEST & EXECUTION FLOW
@@ -320,7 +317,6 @@ def exec_flow(c):
         "A failure at any stage marks the job failed with a user-readable message and never leaves "
         "a half-built dashboard behind; the DuckDB session is always closed in a finally block.",
         accent=AMBER, fill=AMBER_T, size=8.4)
-    footer(c, 6, SECTIONS[6])
 
 
 # ============================================= 7 — INGESTION & CLEANING
@@ -378,7 +374,6 @@ def ingestion(c):
         ("How to measure", "Per-column coercion success; values lost to NaN.", GREEN),
         ("Trade-off", "Aggressive parsing can mis-type odd columns; actions are logged.", AMBER),
     ])
-    footer(c, 7, SECTIONS[7])
 
 
 # ============================================= 8 — PROFILING & QUALITY
@@ -413,7 +408,6 @@ def profiling(c):
         ("How to measure", "Role-inference accuracy on sample data; quality-score sanity.", GREEN),
         ("Trade-off", "Heuristics can misread exotic columns; roles remain overridable.", AMBER),
     ])
-    footer(c, 8, SECTIONS[8])
 
 
 # ============================================= 9 — ANALYSIS & KPIs
@@ -452,7 +446,6 @@ def analysis(c):
         "Because KPIs bind to roles rather than column names, one catalog yields sensible metrics "
         "for e-commerce sales, HR headcount or marketing spend with no code changes — the core of "
         "AutoBI's dataset independence.", accent=VIOLET, size=8.4)
-    footer(c, 9, SECTIONS[9])
 
 
 # ============================================= 10 — QUERY LAYER
@@ -510,7 +503,6 @@ def query_layer(c):
         ("How to measure", "Query latency; rejected-query rate; zero injection findings.", GREEN),
         ("Trade-off", "A fixed query vocabulary is safe but less expressive than free SQL.", AMBER),
     ])
-    footer(c, 10, SECTIONS[10])
 
 
 # ============================================= 11 — CHARTS & SPEC
@@ -543,7 +535,6 @@ def charts(c):
         ("7 aggregations", "sum, avg, min, max, count, count-distinct, median.", PURPLE),
         ("Recharts 3 + React 19", "Rendered client-side; exported via html2canvas + jsPDF.", GREEN),
     ], h=60)
-    footer(c, 11, SECTIONS[11])
 
 
 # ============================================= 12 — ASK (NL Q&A)
@@ -595,7 +586,6 @@ def ask(c):
         ("How to measure", "Answer correctness; rejected-plan rate; (planned) SQL execution accuracy.", GREEN),
         ("Trade-off", "Structured planning is narrower than free SQL; the planned upgrade widens it.", AMBER),
     ])
-    footer(c, 12, SECTIONS[12])
 
 
 # ============================================= 13 — AI INTEGRATION
@@ -645,7 +635,6 @@ def ai_integration(c):
         "Every AI call site has a deterministic path behind it. The model improves presentation; it "
         "is never load-bearing for correctness. The model id is configurable — set it to a current "
         "Claude model at deploy time.", accent=AMBER, fill=AMBER_T, size=8.4)
-    footer(c, 13, SECTIONS[13])
 
 
 # ============================================= 14 — SAFETY & ERRORS
@@ -677,7 +666,6 @@ def safety(c):
             ("Malformed request payload", "RequestValidationError", "422  validation_error"),
             ("Anything unexpected", "Exception (logged)", "500  internal_error"),
         ], label_w=CONTENT_W * 0.34)
-    footer(c, 14, SECTIONS[14])
 
 
 # ============================================= 15 — STORAGE & STATE
@@ -737,7 +725,6 @@ def storage(c):
         ("How to measure", "Backend swap with zero logic change; artifacts reproducible.", GREEN),
         ("Trade-off", "An interface layer to maintain, bought with real portability.", AMBER),
     ])
-    footer(c, 15, SECTIONS[15])
 
 
 # ============================================= 16 — TESTING & EVALUATION
@@ -768,7 +755,6 @@ def testing(c):
         "accuracy and the lift from error-driven self-correction. This is designed but not yet "
         "implemented — it is listed here as future work, not a measured result.",
         accent=AMBER, fill=AMBER_T, size=8.3)
-    footer(c, 16, SECTIONS[16])
 
 
 # ============================================= 17 — PERFORMANCE
@@ -813,7 +799,6 @@ def performance(c):
         ("How to measure", "Pipeline time; query latency; cold-start rate; keep-alive status.", GREEN),
         ("Trade-off", "Sampling & caps trade a little completeness for speed and stability.", AMBER),
     ])
-    footer(c, 17, SECTIONS[17])
 
 
 # ============================================= 18 — DEPLOYMENT
@@ -856,7 +841,6 @@ def deployment(c):
         ("Reproducible", "render.yaml Blueprint defines both services; Docker builds are repeatable.", PURPLE),
         ("Free-tier aware", "Keep-alive prevents DB pausing; retention sweep clears old data on boot.", GREEN),
     ], h=62)
-    footer(c, 18, SECTIONS[18])
 
 
 # ============================================= 19 — DESIGN & LIMITATIONS
@@ -893,7 +877,6 @@ def design_limits(c):
         "Most of these are properties of the free-tier target, not the design. Each has a stated "
         "mitigation (caps, keep-alive, retention) or a clear upgrade path (paid hosting, a durable "
         "job store).", accent=VIOLET, size=8.4)
-    footer(c, 19, SECTIONS[19])
 
 
 # ============================================= 20 — CONCLUSION
@@ -933,22 +916,181 @@ def conclusion(c):
         "Pydantic 2.10.   Frontend: Next.js 16 · React 19 · Recharts 3 · Tailwind 4 · html2canvas-pro · "
         "jsPDF.   Infra: Docker · Render · Supabase (Storage + Postgres).",
         F, 7.8, MUTED, CONTENT_W, leading=11)
-    footer(c, 20, SECTIONS[20])
 
 
-PAGES = [cover, summary, objectives, overview, architecture, exec_flow, ingestion,
-         profiling, analysis, query_layer, charts, ask, ai_integration, safety,
-         storage, testing, performance, deployment, design_limits, conclusion]
+
+# ======================================= AI DATA ANALYST AGENT
+def analyst_agent(c):
+    y = page_header(c, "Serving Layer \u00b7 Agent", "The AI Data Analyst Agent",
+        "Ask follows one plan. The analyst agent runs a loop: it picks a tool, reads the computed "
+        "result, and decides the next step from what came back \u2014 drilling toward a root cause "
+        "instead of answering in a single hop.")
+    text(c, MARGIN, y, "THE LOOP  \u00b7  plan \u2192 call tool \u2192 observe \u2192 decide",
+         FB, 7.6, VIOLET, spacing=1.2)
+    y -= 24
+
+    stages = [("Question", "plain English", "entry"), ("Plan step", "pick a tool", "accentL"),
+              ("Run tool", "typed params", "accentL"), ("DuckDB", "computes rows", "endpoint"),
+              ("Observe", "read result", "accentL"), ("Answer", "+ full trace", "entry")]
+    bw = (CONTENT_W - 5 * 9) / 6
+    for i, (t, sub, k) in enumerate(stages):
+        bx = MARGIN + i * (bw + 9)
+        dbox(c, bx, y - 36, bw, 36, t, sub, kind=k, tsize=7.6, ssize=6.2)
+        if i < 5:
+            arrow_h(c, bx + bw + 1, bx + bw + 8, y - 18, color=FAINT)
+    text(c, MARGIN, y - 54,
+         "the loop repeats up to the step budget \u2014 repeat calls are de-duplicated, and a bad "
+         "call is handed back as readable feedback", F, 6.8, PURPLE)
+
+    y -= 74
+    section_label(c, MARGIN, y, "Six typed tools \u2014 and no SQL")
+    y -= 14
+    # compare() returns the bottom edge; guessing an offset here is what made
+    # the callout land on top of the final row.
+    y = compare(c, MARGIN, y, CONTENT_W,
+                ["Tool", "What it computes"],
+                [["aggregate_by_dimension", "A measure grouped by a dimension"],
+                 ["trend_over_time", "A measure bucketed by a date grain"],
+                 ["metric", "A single aggregate under the active filters"],
+                 ["distribution", "How one column\u2019s values are spread"],
+                 ["relationship", "Correlation between measures"],
+                 ["list_values", "The distinct values of a dimension"]],
+                label_w=150)
+    y -= 16
+    y = callout(c, MARGIN, y, CONTENT_W,
+                "The model chooses tools and narrates; it never writes SQL and never emits a "
+                "figure. Arguments are validated parameters, so a hallucinated column is rejected "
+                "before a query is built \u2014 and a hallucinated number is structurally impossible.",
+                accent=VIOLET, size=8.4)
+    y -= 18
+    y = cards_row(c, MARGIN, y, CONTENT_W, [
+        ("Bounded", "A step budget, repeat-call de-duplication and feedback on bad calls.", VIOLET),
+        ("Auditable", "Every step \u2014 tool, parameters, rows \u2014 ships with the answer.", PURPLE),
+        ("Degrades safely", "With no API key a deterministic planner answers instead.", GREEN),
+    ], h=62)
+
+    y -= 20
+    section_label(c, MARGIN, y, "Measured, not asserted")
+    y -= 14
+    y = bullets(c, MARGIN, y, [
+        "An eval harness runs a fixed question set whose gold answers are recomputed from the "
+        "data at scoring time, so the benchmark cannot drift away from the dataset",
+        "Scoring checks the figures the answer cites, not its phrasing \u2014 a fluent answer "
+        "carrying a wrong number fails",
+        "The harness logic is covered by offline tests that need no API key, so it stays correct "
+        "whether or not a provider is configured",
+    ], CONTENT_W, size=8.4, marker=GREEN, gap=3)
+
+    lens(c, 58, [
+        ("Why it exists", "One-shot answers stop at what happened, not why.", VIOLET),
+        ("How it works", "A bounded tool-calling loop over the validated query layer.", PURPLE),
+        ("How to measure", "Gold answers recomputed from the data at scoring time.", GREEN),
+        ("Trade-off", "More model calls per question; the step budget caps the cost.", AMBER),
+    ])
+
+
+# ============================================ BI-TOOL EXPORTS
+def bi_exports(c):
+    y = page_header(c, "Serving Layer \u00b7 Interoperability",
+        "Exporting to Power BI, Tableau & Looker",
+        "The semantic model \u2014 typed columns, roles, format strings and measures \u2014 is "
+        "serialised into the documented, text-based project format of each major BI tool, so the "
+        "analysis leaves AutoBI without being retyped.")
+    text(c, MARGIN, y, "ONE MODEL  \u00b7  THREE TARGETS", FB, 7.6, VIOLET, spacing=1.2)
+    y -= 26
+
+    sw = 190
+    sx = MARGIN + (CONTENT_W - sw) / 2
+    dbox(c, sx, y - 34, sw, 34, "Semantic model", "typed columns \u00b7 roles \u00b7 measures",
+         kind="endpoint", tsize=8.5, ssize=6.4)
+    tw = (CONTENT_W - 2 * 12) / 3
+    ty = y - 96
+    for i, (t, sub) in enumerate([("Power BI", ".pbip \u2014 TMDL model + report"),
+                                  ("Tableau", ".tds \u2014 typed fields"),
+                                  ("Looker", ".lkml \u2014 dimensions & measures")]):
+        bx = MARGIN + i * (tw + 12)
+        dbox(c, bx, ty, tw, 34, t, sub, kind="accentL", tsize=8.5, ssize=6.4)
+        elbow(c, sx + sw / 2, y - 34, bx + tw / 2, ty + 34, color=FAINT, first="v")
+    y = ty - 24
+
+    section_label(c, MARGIN, y, "The Power BI project is a working deliverable")
+    y -= 14
+    y = bullets(c, MARGIN, y, [
+        "Rows are embedded with Table.FromRows over a compressed Base64 blob \u2014 the mechanism "
+        "Power BI\u2019s own Enter-data feature uses \u2014 so there is no data path to repair",
+        "Columns are cast to their declared TMDL types; without that every column loads as text "
+        "and the SUM measures silently stop aggregating",
+        "KPIs become real DAX: Profit Margin is DIVIDE(SUM([Profit]), SUM([Sales]))",
+        "Years and identifiers are never summed \u2014 a Total Release Year of 18M is meaningless",
+    ], CONTENT_W, size=8.4, marker=VIOLET, gap=3)
+    y -= 6
+    y = callout(c, MARGIN, y, CONTENT_W,
+                "No .pbix is produced. That format is an undocumented binary with no supported way "
+                "to write a valid file, so fabricating one would ship a document that does not "
+                "open. .pbip is the documented, Git-friendly target.",
+                accent=AMBER, fill=AMBER_T, size=8.4)
+    y -= 18
+
+    section_label(c, MARGIN, y, "What the archive contains")
+    y -= 14
+    y = compare(c, MARGIN, y, CONTENT_W,
+                ["Path", "Purpose"],
+                [["<name>.pbip", "Project entry point \u2014 the file Power BI opens"],
+                 ["<name>.SemanticModel/", "TMDL: typed columns, DAX measures, embedded rows"],
+                 ["<name>.Report/", "Three themed pages: Overview, Breakdowns, Records"],
+                 ["<name>_cleaned.csv", "The cleaned data, as a copy \u2014 not a dependency"],
+                 ["README.txt", "Extract, open, Refresh \u2014 and why that order matters"]],
+                label_w=150)
+
+    lens(c, 58, [
+        ("Why it exists", "Analysts live in Power BI; the model should meet them there.", VIOLET),
+        ("How it works", "The semantic model is serialised to TMDL, XML and LookML.", PURPLE),
+        ("How to measure", "Structural tests per format; the .pbip is opened in Desktop.", GREEN),
+        ("Trade-off", "Embedding data caps dataset size; larger sets fall back to CSV.", AMBER),
+    ])
+
+
+
+# (page function, footer section). main() numbers the pages, so inserting one
+# here can never leave a stale hardcoded page number behind.
+PAGES = [
+    (cover,          None),
+    (summary,        "Overview"),
+    (objectives,     "Overview"),
+    (overview,       "Overview"),
+    (architecture,   "Architecture"),
+    (exec_flow,      "Architecture"),
+    (ingestion,      "Data Pipeline"),
+    (profiling,      "Data Pipeline"),
+    (analysis,       "Data Pipeline"),
+    (query_layer,    "Serving Layer"),
+    (charts,         "Serving Layer"),
+    (ask,            "Serving Layer"),
+    (analyst_agent,  "Serving Layer"),
+    (ai_integration, "Serving Layer"),
+    (safety,         "Reliability"),
+    (storage,        "Architecture"),
+    (bi_exports,     "Interoperability"),
+    (testing,        "Quality & Evaluation"),
+    (performance,    "Performance"),
+    (deployment,     "Deployment"),
+    (design_limits,  "Design & Limitations"),
+    (conclusion,     "Conclusion"),
+]
 
 
 def main():
+    rp.TOTAL_PAGES = len(PAGES)
     c = rl_canvas.Canvas(OUT, pagesize=(PAGE_W, PAGE_H))
-    c.setTitle("AutoBI — Technical Project Report")
-    c.setAuthor("AutoBI")
+    c.setTitle("AutoBI - Technical Project Report")
+    c.setAuthor("Vinith Bonila")
     c.setSubject("Architecture, implementation and evaluation of AutoBI")
-    for fn in PAGES:
-        c.setFillColor(WHITE); c.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
+    for i, (fn, section) in enumerate(PAGES, start=1):
+        c.setFillColor(WHITE)
+        c.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
         fn(c)
+        if section:
+            footer(c, i, section)
         c.showPage()
     c.save()
     print("WROTE", OUT, "PAGES", len(PAGES))

@@ -314,18 +314,42 @@ def cards_row(c, x, y, w, cards, h=None, gap=12):
     return y - h
 
 
+def _wrap_indented(s, font, size, max_w, first_indent):
+    """wrap(), but the first line is shortened by `first_indent` points.
+
+    Needed by callout(bold_lead=...): the lead-in sits on the first line, so
+    that line has less room. Wrapping everything at full width and then drawing
+    the lead on top is what made the two overlap.
+    """
+    if first_indent <= 0:
+        return wrap(s, font, size, max_w)
+    words = s.split()
+    cur, used = "", 0
+    for used, word in enumerate(words):
+        trial = (cur + " " + word).strip()
+        if stringWidth(trial, font, size) <= max_w - first_indent:
+            cur = trial
+        else:
+            break
+    else:
+        used = len(words)
+    rest = words[used:]
+    return ([cur] if cur else []) + (wrap(" ".join(rest), font, size, max_w) if rest else [])
+
+
 def callout(c, x, y, w, s, accent=VIOLET, fill=LAV, size=8.6, pad=10, bold_lead=None):
     inner = w - pad * 2 - 4
-    lead_w = 0
-    lines = wrap(s, F, size, inner)
+    lead_w = stringWidth(bold_lead, FB, size) if bold_lead else 0
+    lines = _wrap_indented(s, F, size, inner, lead_w)
     h = len(lines) * (size * 1.36) + pad * 2 - 4
     rrect(c, x, y - h, w, h, r=6, fill=fill)
     c.setFillColor(accent); c.roundRect(x, y - h, 3, h, 1.5, stroke=0, fill=1)
     yy = y - pad - size + 3
     for i, ln in enumerate(lines):
+        off = 0
         if i == 0 and bold_lead:
-            bw = text(c, x + pad + 4, yy, bold_lead, FB, size, accent)
-        text(c, x + pad + 4, yy, ln, F, size, INK)
+            off = text(c, x + pad + 4, yy, bold_lead, FB, size, accent)
+        text(c, x + pad + 4 + off, yy, ln, F, size, INK)
         yy -= size * 1.36
     return y - h
 
