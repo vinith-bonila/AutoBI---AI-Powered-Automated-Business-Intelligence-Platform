@@ -165,22 +165,23 @@ def clean_dataset(
                     )
                 else:
                     action_type = CleaningActionType.PARSE_NUMERIC
+                # Built up in pieces rather than as one conditional
+                # expression: either part can be absent, and a column with
+                # unparsable values but no notes used to concatenate None.
+                detail_parts: list[str] = []
+                if result.notes:
+                    detail_parts.append("; ".join(result.notes))
+                if unparsed:
+                    detail_parts.append(
+                        f"{unparsed:,} unparsable value(s) set to missing"
+                    )
                 actions.append(
                     CleaningAction(
                         action=action_type,
                         column=col,
                         rows_affected=int(result.series.notna().sum()),
                         reason="Text values converted to numbers for aggregation.",
-                        detail=(
-                            "; ".join(result.notes) if result.notes else None
-                        )
-                        + (
-                            f" ({unparsed:,} unparsable value(s) set to missing)"
-                            if unparsed
-                            else ""
-                        )
-                        if (result.notes or unparsed)
-                        else None,
+                        detail="; ".join(detail_parts) or None,
                     )
                 )
 

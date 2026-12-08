@@ -49,6 +49,30 @@ class TestTypeCommitment:
         parsed = result.frame["order_date"].tolist()
         assert pd.Timestamp("2024-03-06") in parsed
 
+    def test_plain_numbers_with_junk_values_still_clean(self, settings):
+        """A numeric column with unparsable values but no symbol notes.
+
+        This combination used to crash the cleaner: the action's `detail` was
+        one conditional expression whose left side evaluated to None while the
+        right side was a string, so cleaning died with
+        "unsupported operand type(s) for +: 'NoneType' and 'str'".
+        """
+        frame = make_frame(
+            {
+                "qty": ["12", "4", "7", "not legible", "20", "3", "9", "15"],
+            }
+        )
+        result = clean(frame, settings)
+        assert pd.api.types.is_numeric_dtype(result.frame["qty"])
+        action = next(
+            a
+            for a in result.report.actions
+            if a.column == "qty"
+            and a.action == CleaningActionType.PARSE_NUMERIC
+        )
+        assert action.detail is not None
+        assert "unparsable" in action.detail
+
     def test_booleans_are_cast(self, settings):
         frame = make_frame({"returned": ["Yes", "No", "Yes", "No"]})
         result = clean(frame, settings)
